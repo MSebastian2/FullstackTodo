@@ -1,0 +1,24 @@
+# Visual Studio / .NET
+.vs/
+bin/
+obj/
+*.user
+*.suo
+
+# Node / Vite
+node_modules/
+frontend/Day4-afternoon/node_modules/
+frontend/Day4-afternoon/dist/
+
+# Env files
+*.env
+frontend/Day4-afternoon/.env
+
+# SQLite databases
+*.db
+*.db-shm
+*.db-wal
+backend/Day2-afternoon/todos.db*
+
+# Logs
+*.log

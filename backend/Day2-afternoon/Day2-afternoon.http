@@ -1,0 +1,54 @@
+@host = http://localhost:5253
+
+### Health
+GET {{host}}/ping
+Accept: application/json
+
+### Register (returns token)
+POST {{host}}/auth/register
+Content-Type: application/json
+
+{
+  "email": "test@example.com",
+  "password": "Passw0rd!"
+}
+
+### Login (returns token)
+POST {{host}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "test@example.com",
+  "password": "Passw0rd!"
+}
+
+### Set token (paste from register/login result)
+@token = PASTE_JWT_HERE
+
+### List todos (authorized)
+GET {{host}}/todos
+Authorization: Bearer {{token}}
+
+### Create todo
+POST {{host}}/todos
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "title": "Buy milk"
+}
+
+### Toggle todo (update isComplete)
+PUT {{host}}/todos/1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "isComplete": true
+}
+
+### Delete todo
+DELETE {{host}}/todos/1
+Authorization: Bearer {{token}}
+
+###
