@@ -4,7 +4,7 @@ using System.Security.Cryptography;
 using System.Text;
 using Microsoft.IdentityModel.Tokens;
 
-namespace Day2_afternoon
+namespace Day2Afternoon.Infrastructure.Auth
 {
     public static class AuthHelpers
     {

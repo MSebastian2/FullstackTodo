@@ -3,7 +3,13 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
-namespace Day2_afternoon
+using Day2Afternoon.Infrastructure.Persistence;
+using Day2Afternoon.Application.Models;
+using Day2Afternoon.Api.Dtos;
+using Day2Afternoon.Infrastructure.Auth;
+using Day2Afternoon.Application.Abstractions;
+
+namespace Day2Afternoon.Api.Endpoints
 {
     public static class TodoEndpoints
     {

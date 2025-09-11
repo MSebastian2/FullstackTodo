@@ -1,6 +1,10 @@
 using Microsoft.EntityFrameworkCore;
 
-namespace Day2_afternoon
+using Day2Afternoon.Application.Models;
+using Day2Afternoon.Application.Abstractions;
+using Day2Afternoon.Infrastructure.Persistence;
+
+namespace Day2Afternoon.Infrastructure.Persistence.Repositories
 {
     public class TodoRepository : ITodoRepository
     {

@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace Day2_afternoon
+namespace Day2Afternoon.Application.Models
 {
     public class User
     {

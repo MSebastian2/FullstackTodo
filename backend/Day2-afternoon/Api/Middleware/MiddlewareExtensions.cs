@@ -1,8 +1,10 @@
 using Microsoft.AspNetCore.Builder;
-using Microsoft.EntityFrameworkCore;            // <-- needed for .Migrate()
-using Microsoft.Extensions.DependencyInjection; // for CreateScope()/GetRequiredService()
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 
-namespace Day2_afternoon
+using Day2Afternoon.Infrastructure.Persistence;
+
+namespace Day2Afternoon.Api.Middleware
 {
     public static class MiddlewareExtensions
     {

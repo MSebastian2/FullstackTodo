@@ -5,7 +5,10 @@
     <TargetFramework>net8.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <RootNamespace>Day2_afternoon</RootNamespace>
+
+    <!-- IMPORTANT: match your new namespaces -->
+    <RootNamespace>Day2Afternoon</RootNamespace>
+    <AssemblyName>Day2Afternoon</AssemblyName>
   </PropertyGroup>
 
   <ItemGroup>
@@ -20,7 +23,7 @@
     <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.14.0" />
   </ItemGroup>
 
-  <!-- EXCLUDE the nested test project subtree so it doesn't get compiled by the app -->
+  <!-- Keep tests (if any) from compiling under this app -->
   <ItemGroup>
     <Compile Remove="Day2.Tests\**\*.cs" />
     <EmbeddedResource Remove="Day2.Tests\**\*" />
