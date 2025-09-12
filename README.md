@@ -40,7 +40,7 @@ _or interactive shell:_
 ```powershell
 cd frontend/Day4-afternoon
 docker run --rm -it -p 5173:5173 `
-  -e VITE_API_URL=http://host.docker.internal:5253 `
+  -e VITE_API_URL=http://localhost:5253 `
   -e CHOKIDAR_USEPOLLING=1 `
   -v ${PWD}:/app -v /app/node_modules `
   -w /app node:22 bash
