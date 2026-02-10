@@ -1,7 +1,9 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
-namespace Day2_afternoon
+using Day2Afternoon.Application.Models;
+
+namespace Day2Afternoon.Application.Abstractions
 {
     public interface ITodoRepository
     {

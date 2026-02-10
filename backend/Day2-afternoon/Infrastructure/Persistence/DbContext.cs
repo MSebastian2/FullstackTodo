@@ -1,6 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 
-namespace Day2_afternoon
+using Day2Afternoon.Application.Models;
+
+namespace Day2Afternoon.Infrastructure.Persistence
 {
     public class ApplicationDbContext : DbContext
     {

@@ -1,129 +1,235 @@
-# Backend — ASP.NET Core Minimal API (JWT + SQLite)
+# Day2Afternoon API (Backend)
 
-**Tech**: .NET 8, EF Core, SQLite, JWT Bearer  
-**Path**: `backend/Day2-afternoon`
+A minimal ASP.NET Core + EF Core API for a Todo app, structured into **Api**, **Application**, and **Infrastructure** layers.  
+This README focuses on running the **backend** quickly and reliably (with the split API/DB setup, JWT auth, and CORS).
 
 ---
 
-## Run (development)
+## Folder layout
+```
+backend/Day2-afternoon/
+├─ Api/                      # Program.cs, minimal APIs, Swagger
+├─ Application/              # DTOs, models, abstraction
+├─ Infrastructure/           # DI config, Auth, Persistence, Repositories
+│  ├─ Config/
+│  ├─ Persistence/           # ApplicationDbContext
+│  └─ Migrations/            # EF Core migrations (created locally)
+└─ Day2-afternoon.csproj
+```
 
+---
+
+## Requirements
+- .NET 8 SDK
+- (Dev DB) SQLite
+- EF Core tools (for migrations):  
+  ```bash
+  dotnet tool install --global dotnet-ef
+  ```
+
+> If you use a different DB engine, adjust the `UseSqlite(...)` line and the connection string accordingly.
+
+---
+
+## Quick start (Development)
+
+1) **Clone & enter**
 ```powershell
 cd backend/Day2-afternoon
-$env:ASPNETCORE_URLS = "http://localhost:5253"
+```
+
+2) **Configure settings** (pick ONE approach)
+
+### A. Environment variables (fastest)
+```powershell
+$env:ASPNETCORE_ENVIRONMENT = "Development"
+$env:JWT__Key    = "this-is-a-long-dev-secret-key-change-me-1234567890"
+$env:JWT__Issuer = "todo-api"
+$env:ConnectionStrings__DefaultConnection = "Data Source=todo.db"
+$env:AllowedOrigins__0 = "http://localhost:5173"
+```
+
+### B. `appsettings.Development.json` (checked into project)
+Create `Api/appsettings.Development.json` with:
+```json
+{
+  "AllowedHosts": "*",
+  "AllowedOrigins": ["http://localhost:5173"],
+  "Jwt": {
+    "Key": "this-is-a-long-dev-secret-key-change-me-1234567890",
+    "Issuer": "todo-api"
+  },
+  "ConnectionStrings": {
+    "DefaultConnection": "Data Source=todo.db"
+  },
+  "Logging": {
+    "LogLevel": {
+      "Default": "Information",
+      "Microsoft.AspNetCore": "Warning"
+    }
+  }
+}
+```
+
+> Make sure settings files are copied to the output (or live in the API project folder).
+
+### C. User Secrets (keeps secrets out of files)
+```powershell
+cd backend/Day2-afternoon/Api
+dotnet user-secrets init
+dotnet user-secrets set "Jwt:Key" "this-is-a-long-dev-secret-key-change-me-1234567890"
+dotnet user-secrets set "Jwt:Issuer" "todo-api"
+dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Data Source=todo.db"
+cd ..
+```
+
+3) **Create / update the database**
+```powershell
+dotnet ef migrations add InitialCreate -o Infrastructure/Migrations
+dotnet ef database update
+```
+
+4) **Run the API**
+```powershell
 dotnet run
 ```
-
-- Health: http://localhost:5253/health  
-- Swagger (dev): http://localhost:5253/swagger
-
-> Make sure your frontend origin is allowed by CORS (see **Configuration**).
+- Swagger UI: `http://localhost:5253/swagger`
+- Example protected endpoint: `GET http://localhost:5253/todos` (requires Bearer token)
 
 ---
 
-## Configuration
+## Configuration Reference
 
-Environment variables (recommended for production):
+### `ConnectionStrings`
+```json
+"ConnectionStrings": {
+  "DefaultConnection": "Data Source=todo.db"
+}
+```
 
-| Variable                 | Required | Example / Notes                                      |
-|-------------------------|----------|------------------------------------------------------|
-| `Jwt__Key`              | ✅       | long random string (JWT signing)                     |
-| `Jwt__Issuer`           | ✅       | `todo-api`                                           |
-| `AllowedOrigins`        | ✅ prod  | `https://<your-frontend>.netlify.app` (comma-separated OK) |
-| `ASPNETCORE_URLS`       | ✅ prod  | `http://0.0.0.0:${PORT}`                             |
-| `DB_PATH`               | ⬜️       | e.g. `/var/data/todos.db` (use a disk/volume)        |
-| `ASPNETCORE_ENVIRONMENT`| ⬜️       | `Development` / `Production`                         |
+### `Jwt`
+- `Key` (>= 32 bytes in Development/Production)
+- `Issuer` (e.g., `"todo-api"`)
 
-- SQLite migrations are applied automatically at startup.
-- For local dev you can rely on the default `todos.db` in the project folder.
+```json
+"Jwt": {
+  "Key": "this-is-a-long-dev-secret-key-change-me-1234567890",
+  "Issuer": "todo-api"
+}
+```
+
+### `AllowedOrigins` (CORS for the browser app)
+```json
+"AllowedOrigins": [
+  "http://localhost:5173"
+]
+```
+> If your frontend runs on a different origin/port, add it here.
 
 ---
 
-## Endpoints (summary)
+## Auth: Register, Login, and calling protected endpoints
 
-- `POST /auth/register` → `{ email, password }` → `200 OK { token, email, id }` (409 if email exists)
-- `POST /auth/login` → `{ email, password }` → `200 OK { token, email, id }` (401 if invalid)
-- `GET /todos` (JWT) → list current user's todos
-- `POST /todos` (JWT) → `{ title }` → created item
-- `PUT /todos/{id}` (JWT) → `{ isComplete }` → updated item
-- `DELETE /todos/{id}` (JWT) → `204 No Content`
-- `GET /health` → `ok`
+### Register
+```bash
+curl -sS -X POST http://localhost:5253/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{"email":"guest@example.com","password":"Passw0rd!"}'
+```
+**Response**
+```json
+{ "token": "<JWT>", "email": "guest@example.com", "id": 1 }
+```
 
-### Example (PowerShell)
-```powershell
-# Register
-curl -Method POST http://localhost:5253/auth/register `
-     -ContentType "application/json" `
-     -Body (@{ email="dev@example.com"; password="test1234" } | ConvertTo-Json)
+### Login
+```bash
+curl -sS -X POST http://localhost:5253/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"guest@example.com","password":"Passw0rd!"}'
+```
 
-# Login (get JWT)
-$login = curl -Method POST http://localhost:5253/auth/login `
-     -ContentType "application/json" `
-     -Body (@{ email="dev@example.com"; password="test1234" } | ConvertTo-Json)
+### Use the token
+```bash
+TOKEN="<paste token>"
+curl -i http://localhost:5253/todos \
+  -H "Authorization: Bearer $TOKEN"
+```
 
-# Extract token (quick & dirty)
-$token = ($login.Content | ConvertFrom-Json).token
-
-# Authenticated request
-curl -Method GET http://localhost:5253/todos -Headers @{ Authorization = "Bearer $token" }
+### Create a todo (example)
+```bash
+curl -i -X POST http://localhost:5253/todos \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer $TOKEN" \
+  -d '{"title":"first todo"}'
 ```
 
 ---
 
-## Build & Publish
+## Frontend integration tip
 
-```powershell
-dotnet publish .ackend\Day2-afternoon\Day2-afternoon.csproj -c Release -o .\outackend
-# run published build locally
-$env:ASPNETCORE_URLS="http://localhost:5253"
-dotnet .\outackend\Day2-afternoon.dll
+When running the React app in your browser (not in a container), **use**:
 ```
+VITE_API_URL=http://localhost:5253
+```
+If you run the frontend **in Docker** but the API is on the host, use `http://host.docker.internal:5253` **from inside the container**; however, the browser itself should still call the API at `http://localhost:5253`.
 
----
-
-## Deploy (Render example)
-
-1. **Build command**  
-   ```bash
-   dotnet publish ./backend/Day2-afternoon/Day2-afternoon.csproj -c Release -o out
-   ```
-2. **Start command**  
-   ```bash
-   dotnet ./out/Day2-afternoon.dll
-   ```
-3. **Environment variables**
-   - `ASPNETCORE_URLS = http://0.0.0.0:${PORT}`
-   - `Jwt__Issuer = todo-api`
-   - `Jwt__Key = <long-random-string>`
-   - `AllowedOrigins = https://<your-frontend>.netlify.app`
-   - (optional) attach a persistent **Disk** and set `DB_PATH = /var/data/todos.db`
-4. **Health check path**: `/health`
-
-Open your public URL’s `/health` to verify: should return `ok`.
-
----
-
-## CORS
-
-- In production, set `AllowedOrigins` to your exact frontend origin(s), e.g.:
-  - `https://your-site.netlify.app`
-- In local dev, allow `http://localhost:5173`.
+A nice alternative: use a **Vite proxy** and call relative paths (e.g., `/api/...`) to avoid CORS/env juggling.
 
 ---
 
 ## Troubleshooting
 
-- **401 Unauthorized** on `/todos`  
-  Missing/expired token. Re-login and ensure `Authorization: Bearer <token>` is sent.
-- **CORS errors in browser**  
-  Confirm `AllowedOrigins` exactly matches the frontend origin (scheme + host + port).
-- **409 on /auth/register**  
-  Email already exists—use a different email for repeated tests.
-- **DB resets on redeploy**  
-  Attach a disk/volume and set `DB_PATH` to a path on that disk so SQLite persists.
+### ❌ `InvalidOperationException: Jwt:Key is missing or too short`
+- Provide `Jwt:Key` (>= 32 bytes) via env vars, User Secrets, or `appsettings*.json` **in the API project**.
+- Ensure the API reads the correct settings file (run from `backend/Day2-afternoon` or keep `Api/appsettings.*.json` in the content root).
+
+### ❌ `dotnet ef` errors during migrations
+- EF design-time should not depend on JWT. Ensure your `DesignTimeDbContextFactory` only builds configuration needed for the connection string.
+- If EF can’t find your settings, set env vars before `dotnet ef`:
+  ```powershell
+  $env:JWT__Key="this-is-a-long-dev-secret-key-change-me-1234567890"
+  $env:JWT__Issuer="todo-api"
+  $env:ConnectionStrings__DefaultConnection="Data Source=todo.db"
+  dotnet ef migrations add InitialCreate -o Infrastructure/Migrations
+  dotnet ef database update
+  ```
+
+### ❌ 401 from `/todos`
+- Expected until you include `Authorization: Bearer <token>`.
+- Register or login to get a token.
+
+### ❌ Browser shows **CORS** errors
+- Add your frontend origin to `AllowedOrigins` and restart the API.
+
+### ❌ Frontend “Network Error / connection refused”
+- In the browser, use `http://localhost:5253` (not `host.docker.internal`).
+- If using a containerized Vite dev server, the server runs in Docker but your **browser** still hits the API at `http://localhost:5253`.
 
 ---
 
-## Notes for tests
+## Production notes (brief)
+- Put real secrets in a secure store (Key Vault, AWS Secrets Manager, etc.).
+- Use HTTPS and secure JWT signing key (>= 32 bytes, preferably generated).
+- Replace SQLite with a production DB (SQL Server/Postgres), update `UseSqlite(...)` accordingly.
+- Ensure proper logging and health checks.
 
-- The app exposes `public partial class Program { }` so xUnit’s `WebApplicationFactory<Program>` can boot the app.
-- Tests run against the in-process server and use the same migrations.
+---
+
+## Useful commands (cheat sheet)
+```powershell
+# Run API
+dotnet run
+
+# Add migration
+dotnet ef migrations add <Name> -o Infrastructure/Migrations
+
+# Apply migrations
+dotnet ef database update
+
+# Reset database (SQLite example)
+del .\todo.db
+dotnet ef database update
+```
+
+---
+

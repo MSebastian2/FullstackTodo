@@ -1,7 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
-namespace Day2_afternoon
+namespace Day2Afternoon.Application.Models
 {
     public class Todo
     {

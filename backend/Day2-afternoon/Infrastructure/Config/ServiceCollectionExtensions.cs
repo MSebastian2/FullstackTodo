@@ -3,10 +3,17 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
+
 using System.Text;
 using System.IdentityModel.Tokens.Jwt; // for JwtRegisteredClaimNames
 
-namespace Day2_afternoon
+using Day2Afternoon.Infrastructure.Auth;
+using Day2Afternoon.Infrastructure.Persistence.Repositories;
+using Day2Afternoon.Application.Abstractions;
+using Day2Afternoon.Infrastructure.Persistence;
+using Day2Afternoon.Infrastructure;
+
+namespace Day2Afternoon.Infrastructure.Config
 {
     public static class ServiceCollectionExtensions
     {

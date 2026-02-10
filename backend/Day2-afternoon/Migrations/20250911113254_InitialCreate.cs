@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
-namespace Day2_afternoon.Migrations
+namespace Day2Afternoon.Migrations
 {
     /// <inheritdoc />
     public partial class InitialCreate : Migration

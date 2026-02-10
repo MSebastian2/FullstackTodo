@@ -1,4 +1,4 @@
-namespace Day2_afternoon
+namespace Day2Afternoon.Infrastructure.Auth
 {
     public class JwtOptions
     {
